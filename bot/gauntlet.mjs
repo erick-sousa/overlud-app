@@ -1,4 +1,5 @@
 import { checkCurrentGame, checkGames, checkRun } from "./checkSettings.mjs";
+import { rememberGames } from "./pastGames.mjs";
 import { loadState, saveState } from "./savedState.mjs";
 
 const fileName = "gauntlet.json";
@@ -21,6 +22,8 @@ const startingState = {
 };
 
 let state = loadState(fileName, startingState);
+
+rememberGames(state.games);
 
 function save(changes) {
   const newState = { ...state, ...changes };
@@ -79,5 +82,7 @@ export function setCurrentGame(current) {
 }
 
 export function setGames(newGames) {
-  save({ games: checkGames(newGames, state.current) });
+  const games = checkGames(newGames, state.current);
+  save({ games });
+  rememberGames(games);
 }

@@ -11,6 +11,7 @@ import {
   siteUrl,
 } from "./login.mjs";
 import { getText, setText } from "./overlayText.mjs";
+import { getPastGames } from "./pastGames.mjs";
 import { addResult, getScore, startOver, undoLastResult } from "./results.mjs";
 import { getStats } from "./runs.mjs";
 import { keepCheckingSessions } from "./sessions.mjs";
@@ -83,6 +84,11 @@ export function startServer() {
 
     if (request.url === "/api/state") {
       sendJson(response, getPageState(request));
+      return;
+    }
+
+    if (request.url === "/api/past-games") {
+      sendJson(response, getPastGames());
       return;
     }
 

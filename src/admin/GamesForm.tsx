@@ -1,13 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { SubmitEvent } from "react";
 
 import sendToBot from "./sendToBot";
 import type { Game } from "../shared/types";
 import Button from "./Button";
+import GameNameInput from "./GameNameInput";
 import PicturePicker from "./PicturePicker";
 
 const maxGames = 10;
-const maxNameLength = 40;
+
+async function fetchPastGames(): Promise<Game[]> {
+  try {
+    const response = await fetch("/api/past-games");
+    return response.ok ? await response.json() : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function GamesForm({
   games,
@@ -20,9 +29,18 @@ export default function GamesForm({
 }) {
   const [editedGames, setEditedGames] = useState<Game[] | null>(null);
   const [gamesBeforeEdit, setGamesBeforeEdit] = useState(games);
+  const [pastGames, setPastGames] = useState<Game[]>([]);
   const [message, setMessage] = useState("");
 
+  useEffect(() => {
+    fetchPastGames().then(setPastGames);
+  }, []);
+
   const shownGames = editedGames ?? games;
+  const shownNames = shownGames.map((game) => game.name.trim().toLowerCase());
+  const unusedGames = pastGames.filter(
+    (game) => !shownNames.includes(game.name.toLowerCase()),
+  );
 
   function edit(newGames: Game[]) {
     if (!editedGames) setGamesBeforeEdit(games);
@@ -73,6 +91,7 @@ export default function GamesForm({
     if (!error) {
       await onSaved();
       setEditedGames(null);
+      setPastGames(await fetchPastGames());
     }
     setMessage(error ?? "Saved");
   }
@@ -106,12 +125,11 @@ export default function GamesForm({
               onPick={(icon) => changeGame(i, { icon })}
               onError={setMessage}
             />
-            <input
-              aria-label={`Name of game ${i + 1}`}
-              value={game.name}
-              maxLength={maxNameLength}
-              onChange={(event) => changeGame(i, { name: event.target.value })}
-              className="min-w-0 rounded-md bg-neutral-800 px-3 py-2"
+            <GameNameInput
+              label={`Name of game ${i + 1}`}
+              name={game.name}
+              pastGames={unusedGames}
+              onChange={(change) => changeGame(i, change)}
             />
             <Button
               aria-label={`Move game ${i + 1} up`}
