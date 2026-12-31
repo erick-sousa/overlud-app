@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "@fontsource-variable/noto-sans";
+
+@theme {
+  --font-sans: "Noto Sans Variable", sans-serif;
+}
